@@ -1,0 +1,190 @@
+{
+  "info": {
+    "name": "GreenPM API",
+    "description": "Project Management & Sustainability Suite - REST API collection. Set {{baseUrl}} to http://localhost:5000 and run 'Login' first to populate {{token}} automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "projectId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Dula RamsuTech\",\n  \"email\": \"dula@ramsutech.ng\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"project_manager\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.token) { pm.collectionVariables.set('token', data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@greenpm.local\",\n  \"password\": \"Password123!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Projects - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects"
+      }
+    },
+    {
+      "name": "Projects - Get One (with EVM rollup)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}"
+      }
+    },
+    {
+      "name": "Projects - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/projects",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Lafia Housing Estate Phase 2\",\n  \"location\": \"Lafia, Nasarawa State\",\n  \"client\": \"Nasarawa State Housing Corp\",\n  \"start_date\": \"2026-09-01\",\n  \"end_date\": \"2027-06-30\",\n  \"status\": \"planned\",\n  \"budget_at_completion\": 620000000\n}"
+        }
+      }
+    },
+    {
+      "name": "Projects - Update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}",
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"in_progress\"\n}" }
+      }
+    },
+    {
+      "name": "Projects - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}"
+      }
+    },
+    {
+      "name": "Tasks - List for Project",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}/tasks"
+      }
+    },
+    {
+      "name": "Tasks - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}/tasks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Foundation Works\",\n  \"planned_start\": \"2026-09-01\",\n  \"planned_end\": \"2026-10-15\",\n  \"planned_duration_days\": 44,\n  \"planned_value\": 45000000,\n  \"earned_value\": 30000000,\n  \"actual_cost\": 32000000,\n  \"percent_complete\": 60,\n  \"status\": \"in_progress\"\n}"
+        }
+      }
+    },
+    {
+      "name": "EVM - Calculate (Standalone)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/evm/calculate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pv\": 100,\n  \"ev\": 100,\n  \"ac\": 80\n}"
+        },
+        "description": "Expected: CV=20, CPI=1.25, SV=0, SPI=1"
+      }
+    },
+    {
+      "name": "Sustainability - List Metrics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}/sustainability"
+      }
+    },
+    {
+      "name": "Sustainability - Add Metric",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}/sustainability",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"carbon_footprint_tco2e\": 120.5,\n  \"waste_diversion_rate\": 65,\n  \"energy_use_kwh\": 15000,\n  \"water_use_m3\": 2200,\n  \"notes\": \"Q3 sustainability audit\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Sustainability - Get Score",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}/sustainability/score"
+      }
+    },
+    {
+      "name": "Reports - Download DOCX",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}/report/docx"
+      }
+    },
+    {
+      "name": "Reports - Download PDF",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/projects/{{projectId}}/report/pdf"
+      }
+    }
+  ]
+}

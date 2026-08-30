@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.db
+*.db-shm
+*.db-wal
+.env
+logs/*.log
+reports_output/*
+!reports_output/.gitkeep
+.DS_Store
